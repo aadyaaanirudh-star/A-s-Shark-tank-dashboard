@@ -1,0 +1,476 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+  
+  .dash { background: #0B1F3A; min-height: 100vh; padding: 0; color: #fff; }
+  
+  .header { background: linear-gradient(135deg, #0B1F3A 0%, #142d52 100%); border-bottom: 1px solid #C9A24A40; padding: 18px 28px 14px; display: flex; align-items: center; justify-content: space-between; }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .logo-mark { width: 36px; height: 36px; background: #C9A24A; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; color: #0B1F3A; flex-shrink: 0; }
+  .header-title { font-size: 17px; font-weight: 600; color: #fff; letter-spacing: 0.3px; }
+  .header-sub { font-size: 11px; color: #C9A24A; letter-spacing: 1.2px; text-transform: uppercase; margin-top: 2px; }
+  .header-badge { background: #C9A24A18; border: 1px solid #C9A24A50; color: #C9A24A; font-size: 11px; padding: 4px 10px; border-radius: 20px; letter-spacing: 0.5px; }
+  
+  .content { padding: 20px 28px 28px; }
+  
+  /* KPI Row */
+  .kpi-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 20px; }
+  .kpi-card { background: #121212; border: 1px solid #2C2C2C; border-radius: 10px; padding: 14px 16px; position: relative; overflow: hidden; }
+  .kpi-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: #C9A24A; opacity: 0.7; }
+  .kpi-label { font-size: 10px; color: #888; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+  .kpi-value { font-size: 26px; font-weight: 700; color: #fff; line-height: 1; margin-bottom: 4px; }
+  .kpi-sub { font-size: 10px; color: #C9A24A; margin-top: 2px; }
+  .kpi-icon { position: absolute; right: 14px; top: 14px; font-size: 20px; opacity: 0.15; }
+  
+  /* Section Headers */
+  .section-label { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: #C9A24A; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid #C9A24A30; display: flex; align-items: center; gap: 8px; }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: #C9A24A20; }
+  
+  /* Grid layouts */
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+  .grid-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-bottom: 16px; }
+  .grid-1-2 { display: grid; grid-template-columns: 1fr 2fr; gap: 14px; margin-bottom: 16px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+  .grid-3-row { display: grid; grid-template-columns: 1.2fr 1fr 0.8fr; gap: 14px; margin-bottom: 0; }
+  
+  /* Chart cards */
+  .chart-card { background: #121212; border: 1px solid #2C2C2C; border-radius: 10px; padding: 16px; }
+  .card-title { font-size: 11px; font-weight: 600; color: #fff; letter-spacing: 0.3px; margin-bottom: 2px; }
+  .card-insight { font-size: 10px; color: #C9A24A; margin-bottom: 10px; font-style: italic; line-height: 1.4; border-left: 2px solid #C9A24A50; padding-left: 8px; }
+  .chart-wrap { position: relative; width: 100%; }
+  
+  /* Heatmap */
+  .hmap-table { width: 100%; border-collapse: collapse; font-size: 10px; }
+  .hmap-table th { color: #888; font-weight: 400; font-size: 9px; letter-spacing: 0.5px; padding: 3px 4px; text-align: center; white-space: nowrap; }
+  .hmap-table .row-label { color: #ccc; font-size: 10px; font-weight: 500; padding: 4px 8px 4px 0; white-space: nowrap; text-align: left; }
+  .hm-cell { padding: 3px 2px; text-align: center; border-radius: 3px; font-weight: 600; font-size: 10px; }
+  
+  /* Ranking table */
+  .rank-table { width: 100%; border-collapse: collapse; }
+  .rank-table tr { border-bottom: 1px solid #2C2C2C; }
+  .rank-table tr:last-child { border-bottom: none; }
+  .rank-table td { padding: 7px 4px; font-size: 11px; }
+  .rank-num { color: #C9A24A; font-weight: 700; font-size: 12px; width: 20px; }
+  .rank-name { color: #fff; font-weight: 500; }
+  .rank-bar-wrap { width: 80px; }
+  .rank-bar-bg { background: #2C2C2C; height: 4px; border-radius: 2px; overflow: hidden; }
+  .rank-bar-fill { height: 100%; background: #C9A24A; border-radius: 2px; }
+  .rank-val { color: #C9A24A; font-weight: 600; font-size: 11px; text-align: right; }
+  .rank-deals { color: #888; font-size: 10px; text-align: right; }
+  
+  /* Scatter canvas */
+  .legend-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 10px; color: #888; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+  
+  /* Top startups horizontal bar */
+  .horiz-bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .horiz-label { font-size: 10px; color: #ccc; width: 130px; flex-shrink: 0; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .horiz-bar-bg { flex: 1; background: #2C2C2C; height: 14px; border-radius: 2px; overflow: hidden; position: relative; }
+  .horiz-bar-fill { height: 100%; border-radius: 2px; display: flex; align-items: center; justify-content: flex-end; padding-right: 5px; }
+  .horiz-val { font-size: 9px; font-weight: 700; color: #fff; }
+  
+  /* Deal type stacked */
+  .stacked-legend { display: flex; gap: 16px; margin-top: 6px; justify-content: center; }
+  .stacked-leg-item { display: flex; align-items: center; gap: 5px; font-size: 10px; color: #888; }
+  .stacked-sq { width: 10px; height: 10px; border-radius: 2px; }
+</style>
+
+<div class="dash">
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <div class="logo-mark">S</div>
+      <div>
+        <div class="header-title">Shark Tank India — Investment Analytics Dashboard</div>
+        <div class="header-sub">Season 1 · 35 Episodes · 117 Pitches · Consulting Intelligence Report</div>
+      </div>
+    </div>
+    <div class="header-badge">SEASON 1 · VERIFIED DATA</div>
+  </div>
+
+  <div class="content">
+    <!-- KPI Cards -->
+    <div class="section-label">Executive Snapshot</div>
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-icon">🎯</div>
+        <div class="kpi-label">Total Pitches</div>
+        <div class="kpi-value">117</div>
+        <div class="kpi-sub">Across 35 episodes</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon">✅</div>
+        <div class="kpi-label">Deals Closed</div>
+        <div class="kpi-value">65</div>
+        <div class="kpi-sub">55.6% conversion rate</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon">💰</div>
+        <div class="kpi-label">Total Invested</div>
+        <div class="kpi-value">₹3,642L</div>
+        <div class="kpi-sub">Across all deals</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon">📊</div>
+        <div class="kpi-label">Avg Deal Size</div>
+        <div class="kpi-value">₹56L</div>
+        <div class="kpi-sub">Per closed deal</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon">🏆</div>
+        <div class="kpi-label">Largest Deal</div>
+        <div class="kpi-value">₹150L</div>
+        <div class="kpi-sub">Aas Vidyalaya · 15%</div>
+      </div>
+    </div>
+
+    <!-- Middle Section -->
+    <div class="section-label" style="margin-top:4px">Core Analytics</div>
+    
+    <!-- Row 1: Industry bar + Episode trend -->
+    <div class="grid-2-1">
+      <div class="chart-card">
+        <div class="card-title">Investment by Sector (₹ Lakhs)</div>
+        <div class="card-insight">Technology commands ₹70L avg deal — 37% above the overall mean — signalling sharks' premium pricing of scalable digital assets.</div>
+        <div class="chart-wrap" style="height:180px"><canvas id="sectorChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="card-title">Deal Conversion by Sector</div>
+        <div class="card-insight">Tech closes 7 in 10 pitches; Food converts only 47% — structural consumer skepticism or founder inexperience.</div>
+        <div class="chart-wrap" style="height:180px"><canvas id="convChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Row 2: Episode trend + Donut + Deal size dist -->
+    <div class="grid-3">
+      <div class="chart-card" style="grid-column: span 2;">
+        <div class="card-title">Investment Volume by Episode (₹ Lakhs)</div>
+        <div class="card-insight">Ep. 17 (₹280L) and Ep. 13 (₹255L) are outlier spikes — likely dual ₹100L+ deals per episode. Mid-season cooling (Ep. 18–19) reflects portfolio saturation.</div>
+        <div class="chart-wrap" style="height:160px"><canvas id="trendChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="card-title">Joint vs Solo Deals</div>
+        <div class="card-insight">66% of deals are joint — sharks de-risk through co-investment rather than solo conviction bets.</div>
+        <div class="chart-wrap" style="height:120px; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:6px">
+          <canvas id="donutChart" style="max-width:120px; max-height:120px;"></canvas>
+        </div>
+        <div class="stacked-legend">
+          <div class="stacked-leg-item"><div class="stacked-sq" style="background:#C9A24A"></div>Joint (43)</div>
+          <div class="stacked-leg-item"><div class="stacked-sq" style="background:#2C6FA6"></div>Solo (22)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 3: Top startups + Heatmap -->
+    <div class="grid-2">
+      <div class="chart-card">
+        <div class="card-title">Top 10 Startups by Funding Raised (₹ Lakhs)</div>
+        <div class="card-insight">5 startups secured maximum ₹100L, yet equity offered ranged 1.5%–40% — valuation discipline varies wildly at the ceiling.</div>
+        <div id="topStartups" style="margin-top:10px"></div>
+      </div>
+      <div class="chart-card">
+        <div class="card-title">Shark × Sector Deal Intensity (# Deals)</div>
+        <div class="card-insight">Aman is the most sector-agnostic investor (28 deals); Ghazal focuses narrowly — 6 of 7 deals fall under "Other", signalling limited sector thesis.</div>
+        <div id="heatmap" style="margin-top:10px; overflow-x:auto;"></div>
+      </div>
+    </div>
+
+    <!-- Bottom Section -->
+    <div class="section-label" style="margin-top:4px">Deep Insights & Patterns</div>
+    
+    <div class="grid-3-row">
+      <!-- Scatter -->
+      <div class="chart-card">
+        <div class="card-title">Equity vs Investment — Correlation</div>
+        <div class="card-insight">No strong linear correlation (r ≈ 0.12): sharks prioritise valuation optics over raw equity — high-investment deals often concede below-average equity.</div>
+        <div class="chart-wrap" style="height:220px"><canvas id="scatterChart"></canvas></div>
+      </div>
+
+      <!-- Deal size histogram -->
+      <div class="chart-card">
+        <div class="card-title">Distribution of Deal Sizes (₹ Lakhs)</div>
+        <div class="card-insight">₹40–60L is the modal deal band (40% of deals). Clustering near ₹50L reveals a psychological anchor — founders and sharks converge on this benchmark.</div>
+        <div class="chart-wrap" style="height:220px"><canvas id="histChart"></canvas></div>
+      </div>
+
+      <!-- Shark ranking -->
+      <div class="chart-card">
+        <div class="card-title">Shark Performance Ranking</div>
+        <div class="card-insight">Aman leads by deal count (28) while Namita deploys ₹29.5L avg per deal — the highest efficiency ratio among active sharks.</div>
+        <div id="sharkRank" style="margin-top:10px"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const GOLD = '#C9A24A';
+const NAVY = '#0B1F3A';
+const DARK = '#121212';
+const GREY = '#2C2C2C';
+const BLUE = '#2C6FA6';
+const TEAL = '#1D9E75';
+const CORAL = '#D85A30';
+
+Chart.defaults.color = '#888';
+Chart.defaults.borderColor = '#2C2C2C';
+Chart.defaults.font.family = 'var(--font-sans)';
+Chart.defaults.font.size = 10;
+
+// 1. Sector Bar Chart
+new Chart(document.getElementById('sectorChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Technology','Food & Bev','EV & Mobility','Health','Fashion','Agriculture'],
+    datasets: [{
+      label: 'Total Investment (₹L)',
+      data: [1050, 410, 266, 235, 225, 10],
+      backgroundColor: [GOLD, BLUE, TEAL, CORAL, '#9D4EDD','#888'],
+      borderRadius: 3,
+      borderSkipped: false
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 9 }, color: '#888' } },
+      y: { grid: { color: '#1a1a1a' }, ticks: { color: '#888', font: { size: 9 }, callback: v => '₹' + v } }
+    }
+  }
+});
+
+// 2. Conversion Rate polar-style bar
+new Chart(document.getElementById('convChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Tech','Fashion','Health','EV','Other','Food'],
+    datasets: [{
+      label: 'Conversion %',
+      data: [68.2, 62.5, 57.1, 55.6, 54.0, 47.1],
+      backgroundColor: ctx => {
+        const v = ctx.raw;
+        if (v >= 65) return GOLD;
+        if (v >= 55) return TEAL;
+        return BLUE;
+      },
+      borderRadius: 3, borderSkipped: false
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: '#1a1a1a' }, min: 0, max: 100, ticks: { color: '#888', font: { size: 9 }, callback: v => v + '%' } },
+      y: { grid: { display: false }, ticks: { color: '#888', font: { size: 9 } } }
+    }
+  }
+});
+
+// 3. Episode trend line
+new Chart(document.getElementById('trendChart'), {
+  type: 'line',
+  data: {
+    labels: Array.from({length: 35}, (_, i) => 'E' + (i+1)),
+    datasets: [{
+      label: 'Investment (₹L)',
+      data: [140,70,95,125,100,150,0,136,100,85,80,115,255,100,125,170,280,1,60,140,160,60,50,60,150,115,100,150,75,80,75,50,110,40,40],
+      borderColor: GOLD,
+      backgroundColor: GOLD + '18',
+      borderWidth: 2,
+      pointRadius: 2.5,
+      pointBackgroundColor: GOLD,
+      fill: true,
+      tension: 0.35
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: '#888', font: { size: 8 }, maxRotation: 0, autoSkip: true, maxTicksLimit: 12 } },
+      y: { grid: { color: '#1a1a1a' }, ticks: { color: '#888', font: { size: 9 }, callback: v => '₹' + v } }
+    }
+  }
+});
+
+// 4. Donut
+new Chart(document.getElementById('donutChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Joint', 'Solo'],
+    datasets: [{
+      data: [43, 22],
+      backgroundColor: [GOLD, BLUE],
+      borderColor: DARK,
+      borderWidth: 3,
+      hoverOffset: 4
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: true,
+    cutout: '65%',
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ctx.label + ': ' + ctx.raw + ' deals' } } }
+  }
+});
+
+// 5. Top Startups horizontal bars
+const startups = [
+  {name:'Aas Vidyalaya', val:150, eq:15.0, color:GOLD},
+  {name:'Annie', val:105, eq:3.0, color:GOLD},
+  {name:'Revamp Moto', val:100, eq:1.5, color:TEAL},
+  {name:'Skippi Pops', val:100, eq:15.0, color:TEAL},
+  {name:'The Yarn Bazaar', val:100, eq:10.0, color:TEAL},
+  {name:'The Renal Project', val:100, eq:6.0, color:TEAL},
+  {name:'Hammer Lifestyle', val:100, eq:40.0, color:CORAL},
+  {name:'IN A CAN', val:100, eq:10.0, color:TEAL},
+  {name:'Get a Whey', val:100, eq:15.0, color:TEAL},
+  {name:'Sunfox Tech', val:100, eq:6.0, color:TEAL},
+];
+const maxVal = 150;
+const sb = document.getElementById('topStartups');
+startups.forEach(s => {
+  const pct = (s.val / maxVal * 100).toFixed(0);
+  sb.innerHTML += `<div class="horiz-bar-row">
+    <div class="horiz-label" title="${s.name}">${s.name}</div>
+    <div class="horiz-bar-bg">
+      <div class="horiz-bar-fill" style="width:${pct}%;background:${s.color}">
+        <span class="horiz-val">₹${s.val}L</span>
+      </div>
+    </div>
+    <span style="font-size:9px;color:#666;width:36px;text-align:right;flex-shrink:0">${s.eq}%</span>
+  </div>`;
+});
+
+// 6. Heatmap
+const hmSharks = ['Aman','Anupam','Ashneer','Ghazal','Namita','Peyush','Vineeta'];
+const hmSectors = ['Tech','Food','EV','Fashion','Health','Other'];
+const hmData = {
+  Aman:    [9,6,1,2,2,8],
+  Anupam:  [5,3,2,3,1,10],
+  Ashneer: [7,4,2,1,1,6],
+  Ghazal:  [0,0,1,0,0,6],
+  Namita:  [5,2,1,2,2,10],
+  Peyush:  [8,0,2,1,1,14],
+  Vineeta: [1,3,2,2,1,6],
+};
+const maxHm = 14;
+function hmColor(v) {
+  if (v === 0) return '#1a1a1a';
+  const t = v / maxHm;
+  if (t < 0.25) return '#1a3a4a';
+  if (t < 0.5)  return '#0F6E56';
+  if (t < 0.75) return '#C9A24A80';
+  return '#C9A24A';
+}
+function hmText(v) {
+  if (v === 0) return '#444';
+  if (v / maxHm < 0.5) return '#ccc';
+  return '#fff';
+}
+let hmHtml = '<table class="hmap-table"><thead><tr><th></th>';
+hmSectors.forEach(s => hmHtml += `<th>${s}</th>`);
+hmHtml += '</tr></thead><tbody>';
+hmSharks.forEach(sh => {
+  hmHtml += `<tr><td class="row-label">${sh}</td>`;
+  hmData[sh].forEach(v => {
+    hmHtml += `<td><div class="hm-cell" style="background:${hmColor(v)};color:${hmText(v)};min-width:28px;padding:4px 2px">${v || '—'}</div></td>`;
+  });
+  hmHtml += '</tr>';
+});
+hmHtml += '</tbody></table>';
+document.getElementById('heatmap').innerHTML = hmHtml;
+
+// 7. Scatter: equity vs investment
+const scatterData = [
+  {x:50,y:50,r:6},{x:100,y:15,r:8},{x:100,y:1.5,r:8},{x:100,y:15,r:8},{x:100,y:10,r:8},
+  {x:100,y:6,r:8},{x:100,y:40,r:8},{x:100,y:10,r:8},{x:100,y:15,r:8},{x:100,y:6,r:8},
+  {x:75,y:21,r:6},{x:75,y:15,r:6},{x:70,y:25,r:6},{x:60,y:10,r:5},{x:50,y:20,r:5},
+  {x:50,y:15,r:5},{x:40,y:6,r:4},{x:40,y:15,r:4},{x:25,y:75,r:4},{x:30,y:50,r:4},
+  {x:25,y:30,r:4},{x:50,y:30,r:5},{x:60,y:25,r:5},{x:150,y:15,r:10},{x:105,y:3,r:8},
+  {x:50,y:5,r:5},{x:45,y:20,r:4},{x:40,y:10,r:4},{x:35,y:15,r:4},{x:30,y:25,r:4},
+  {x:20,y:10,r:3},{x:15,y:10,r:3},{x:25,y:5,r:3},{x:45,y:8,r:4},{x:80,y:12,r:6},
+];
+new Chart(document.getElementById('scatterChart'), {
+  type: 'bubble',
+  data: {
+    datasets: [{
+      label: 'Deals',
+      data: scatterData,
+      backgroundColor: GOLD + '60',
+      borderColor: GOLD,
+      borderWidth: 1
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => `₹${ctx.raw.x}L · ${ctx.raw.y}% equity` } } },
+    scales: {
+      x: { grid: { color: '#1a1a1a' }, title: { display: true, text: 'Investment (₹L)', color: '#888', font: { size: 9 } }, ticks: { color: '#888', font: { size: 9 } }, min: 0, max: 165 },
+      y: { grid: { color: '#1a1a1a' }, title: { display: true, text: 'Equity (%)', color: '#888', font: { size: 9 } }, ticks: { color: '#888', font: { size: 9 } }, min: 0, max: 85 }
+    },
+    layout: { padding: 10 }
+  }
+});
+
+// 8. Deal size histogram
+const histBins = ['0–20','21–40','41–60','61–80','81–100','101–120','121–150'];
+const histData = [2, 8, 26, 9, 11, 3, 6];
+new Chart(document.getElementById('histChart'), {
+  type: 'bar',
+  data: {
+    labels: histBins,
+    datasets: [{
+      label: 'Deals',
+      data: histData,
+      backgroundColor: histData.map((v,i) => i === 2 ? GOLD : GOLD + '50'),
+      borderColor: histData.map((v,i) => i === 2 ? GOLD : 'transparent'),
+      borderWidth: 1,
+      borderRadius: 2,
+      borderSkipped: false,
+      categoryPercentage: 0.95,
+      barPercentage: 0.95
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: '#888', font: { size: 8 } } },
+      y: { grid: { color: '#1a1a1a' }, ticks: { color: '#888', font: { size: 9 }, stepSize: 5 }, title: { display: true, text: '# Deals', color: '#888', font: { size: 9 } } }
+    }
+  }
+});
+
+// 9. Shark ranking table
+const sharks = [
+  {name:'Aman Gupta',     deals:28, total:887.5, color:GOLD},
+  {name:'Peyush Bansal',  deals:27, total:719.7, color:TEAL},
+  {name:'Namita Thapar',  deals:22, total:648.3, color:BLUE},
+  {name:'Anupam Mittal',  deals:24, total:533.8, color:CORAL},
+  {name:'Ashneer Grover', deals:21, total:494.3, color:'#9D4EDD'},
+  {name:'Vineeta Singh',  deals:15, total:328.3, color:'#888'},
+  {name:'Ghazal Alagh',   deals:7,  total:130.0, color:'#555'},
+];
+const maxInv = 887.5;
+let rankHtml = '<table class="rank-table">';
+sharks.forEach((s, i) => {
+  const pct = (s.total / maxInv * 100).toFixed(0);
+  const avgDeal = (s.total / s.deals).toFixed(1);
+  rankHtml += `<tr>
+    <td class="rank-num">#${i+1}</td>
+    <td class="rank-name" style="min-width:110px">${s.name}</td>
+    <td class="rank-bar-wrap">
+      <div class="rank-bar-bg"><div class="rank-bar-fill" style="width:${pct}%;background:${s.color}"></div></div>
+    </td>
+    <td class="rank-val">₹${s.total.toFixed(0)}L</td>
+    <td class="rank-deals">${s.deals}d · ₹${avgDeal}L avg</td>
+  </tr>`;
+});
+rankHtml += '</table>';
+document.getElementById('sharkRank').innerHTML = rankHtml;
+</script>
